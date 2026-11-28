@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheat sheet · Breast Cancer: The Patient Journey</title>
+<style>
+/* VOICE: a laminated card pinned above the chemo bench: clinical, dense, readable at arm's length.
+   IDEA: the lesson's six-stop journey as numbered panels, in the lesson's own colours (ER/PR amber, HER2 blue, Ki-67 green).
+   PICTURE: the journey strip across the top; the panels follow it in order.
+   COLOUR and TYPE: white paper, near-black ink, the lesson's colours as thin rules and chips; system sans.
+   LAYOUT: one A4 page in print (two columns); one column on a phone. */
+:root { --ink: #1d2320; --dim: #5a655f; --rule: #dfe3dd; --paper: #fff; --horm: #c98a07; --her: #2a7dbb; --ki: #2f8a54; --ca: #c2417f; --alert: #c4532f; --gene: #6a4fb8; color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #eef0ec; color: var(--ink); font: 14px/1.42 "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+.sheet { max-width: 210mm; margin: 16px auto; padding: 12mm 12mm; background: var(--paper); box-shadow: 0 6px 30px rgba(0,0,0,.12); }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 24px; line-height: 1.1; }
+.kick { margin: 0 0 2px; color: var(--ca); font-weight: 700; font-size: 12px; }
+.bar { display: flex; gap: 8px; }
+.bar a, .bar button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--rule); background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; }
+.road { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 8px 0 10px; }
+.road div { text-align: center; font-size: 11px; font-weight: 700; color: var(--dim); border-top: 4px solid var(--ca); padding-top: 4px; }
+.road b { display: block; color: var(--ca); font-size: 13px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; align-items: start; }
+.col > section:last-child { margin-bottom: 0; }
+.wide { grid-column: 1 / -1; margin-top: 8px; }
+.wide ul { columns: 2; column-gap: 6mm; }
+section { break-inside: avoid; margin: 0 0 8px; padding: 6px 10px 6px 12px; border-left: 4px solid var(--c, var(--ink)); background: #fafbf9; border-radius: 6px; }
+h2 { margin: 0 0 4px; font-size: 14px; color: var(--c, var(--ink)); }
+p, ul { margin: 0; }
+ul { padding-left: 16px; }
+li { margin: 1px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 11.5px; color: var(--dim); font-weight: 700; }
+.k { font-weight: 700; }
+.chip { display: inline-block; padding: 0 7px; border-radius: 999px; color: #fff; font-weight: 700; font-size: 11.5px; }
+.mn { margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: #fff5e2; font-weight: 700; text-align: center; color: #7a4f00; }
+.foot { margin-top: 4px; font-size: 11px; color: var(--dim); }
+@media (max-width: 640px) { .sheet { margin: 0; padding: 18px 16px; } .cols { grid-template-columns: 1fr; } .wide ul { columns: 1; } .road { grid-template-columns: repeat(3, 1fr); } }
+@media print {
+  @page { size: A4; margin: 9mm; }
+  body { background: #fff; }
+  .sheet { margin: 0; padding: 0; box-shadow: none; max-width: none; }
+  .bar { display: none; }
+  section { background: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="top">
+    <div><p class="kick">BOC Pharmacy Learning · Breast Cancer · Lesson 1 cheat sheet</p><h1>Breast Cancer: The Patient Journey</h1></div>
+    <div class="bar"><a href="../">← Library</a><button type="button" id="print">Print</button></div>
+  </div>
+  <div class="road">
+    <div><b>1</b>Finding</div><div><b>2</b>Imaging</div><div><b>3</b>Biopsy</div><div><b>4</b>Markers</div><div><b>5</b>Staging</div><div><b>6</b>Treatment</div>
+  </div>
+
+  <div class="cols">
+   <div class="col">
+    <section style="--c: var(--ca)">
+      <h2>Imaging → biopsy</h2>
+      <ul>
+        <li>Mammogram ± ultrasound → <span class="k">BI-RADS 0–6</span>. <span class="k">4–5 = suspicious</span> → biopsy.</li>
+        <li>Imaging raises suspicion; only <span class="k">tissue (core needle biopsy)</span> confirms cancer.</li>
+        <li>Report: type (usually <span class="k">invasive ductal carcinoma, NST</span>) + <span class="k">grade 1–3</span>.</li>
+      </ul>
+    </section>
+
+    <section style="--c: var(--horm)">
+      <h2>The four core markers</h2>
+      <table>
+        <tr><td><span class="chip" style="background:var(--horm)">ER</span> <span class="chip" style="background:var(--horm)">PR</span></td><td>Hormone receptors in the nucleus → endocrine therapy works</td></tr>
+        <tr><td><span class="chip" style="background:var(--her)">HER2</span></td><td>Growth “antennas” on the cell surface → anti-HER2 drugs</td></tr>
+        <tr><td><span class="chip" style="background:var(--ki)">Ki-67</span></td><td>Speed of cell division; “high” is often ≥ ~20% (cut-offs vary)</td></tr>
+      </table>
+    </section>
+
+    <section style="--c: var(--her)">
+      <h2>HER2 scoring (IHC)</h2>
+      <table>
+        <tr><th>IHC</th><th>Means</th></tr>
+        <tr><td class="k">3+</td><td>HER2-positive</td></tr>
+        <tr><td class="k">2+</td><td>Borderline → <span class="k">ISH</span>: amplified = positive; not amplified = HER2-low</td></tr>
+        <tr><td class="k">1+</td><td>HER2-low: HER2-negative for trastuzumab; T-DXd if metastatic</td></tr>
+        <tr><td class="k">0</td><td>HER2-negative</td></tr>
+      </table>
+    </section>
+
+    <section style="--c: var(--ca)">
+      <h2>Four subtypes and their main treatment</h2>
+      <table>
+        <tr><th>Subtype</th><th>Markers</th><th>Main treatment</th></tr>
+        <tr><td class="k">Luminal A</td><td>HR+ HER2− Ki-67 low</td><td>Endocrine</td></tr>
+        <tr><td class="k">Luminal B</td><td>HR+ HER2− Ki-67 high</td><td>Endocrine ± chemo</td></tr>
+        <tr><td class="k">HER2+</td><td>HER2 3+ or ISH+ (any HR)</td><td>Anti-HER2 + chemo</td></tr>
+        <tr><td class="k">Triple neg.</td><td>ER− PR− HER2−</td><td>Chemo ± immunotherapy</td></tr>
+      </table>
+    </section>
+
+   </div>
+   <div class="col">
+    <section style="--c: var(--gene)">
+      <h2>Tests that unlock specific drugs</h2>
+      <table>
+        <tr><td class="k">Germline BRCA1/2 (blood)</td><td>olaparib</td></tr>
+        <tr><td class="k">PD-L1 CPS ≥ 10</td><td>pembrolizumab, metastatic TNBC</td></tr>
+        <tr><td class="k">PIK3CA · AKT1 · PTEN</td><td>alpelisib · capivasertib (HR+/HER2−)</td></tr>
+        <tr><td class="k">ESR1 (liquid biopsy)</td><td>elacestrant, after endocrine therapy</td></tr>
+      </table>
+      <p class="foot">PIK3CA and ESR1: mostly tested once disease has spread.</p>
+    </section>
+
+    <section style="--c: var(--ki)">
+      <h2>Staging: TNM</h2>
+      <table>
+        <tr><td class="k">T1</td><td>≤ 2 cm</td><td class="k">T3</td><td>&gt; 5 cm</td></tr>
+        <tr><td class="k">T2</td><td>&gt; 2–5 cm</td><td class="k">T4</td><td>into skin / chest wall</td></tr>
+        <tr><td class="k">N</td><td colspan="3">lymph nodes (armpit and nearby)</td></tr>
+        <tr><td class="k">M</td><td colspan="3">distant spread (bone, liver, lung, brain): M1 = stage IV</td></tr>
+      </table>
+      <p class="foot">Stage I–III: aim is cure. Stage IV: metastatic. (AJCC prognostic stage adds grade + markers.)</p>
+    </section>
+
+    <section style="--c: var(--her)">
+      <h2>Surgery first or medicine first?</h2>
+      <ul>
+        <li><span class="k">Adjuvant</span> = treatment <span class="k">after</span> surgery.</li>
+        <li><span class="k">Neoadjuvant</span> = treatment <span class="k">before</span> surgery. Usual for HER2+ / TNBC ≥ T2 or N+, and large or locally advanced tumours.</li>
+        <li><span class="k">pCR</span> = no invasive cancer left at surgery. If cancer remains: HER2+ → <span class="k">T-DM1</span>; TNBC → <span class="k">capecitabine</span> (olaparib if gBRCA).</li>
+      </ul>
+      <p class="mn">NEO = BEFORE · ADJUVANT = AFTER</p>
+    </section>
+
+   </div>
+    <section class="wide" style="--c: var(--alert)">
+      <h2>At the chemo bench</h2>
+      <ul>
+        <li><span class="k">Trastuzumab / pertuzumab:</span> check a recent LVEF (echo/MUGA).</li>
+        <li><span class="k">Look-alikes:</span> trastuzumab ≠ T-DM1 (trastuzumab emtansine) ≠ T-DXd (trastuzumab deruxtecan). Never swap them.</li>
+        <li><span class="k">Pembrolizumab:</span> watch for immune side effects (thyroid, skin, colitis, liver).</li>
+        <li><span class="k">Report markers must match the protocol</span> on the order.</li>
+      </ul>
+    </section>
+  </div>
+  <p class="foot">For staff education: follow current BOC protocols and the prescriber's order.</p>
+</div>
+<script>document.getElementById('print').onclick = () => print();</script>
+</body>
+</html>
