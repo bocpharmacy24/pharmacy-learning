@@ -39,6 +39,9 @@ p { margin: 0; }
 label.field { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600; }
 .input { height: 52px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--edge); background: var(--panel); color: var(--ink); font-size: 17px; font-weight: 400; width: 100%; }
 .input::placeholder { color: var(--faint); }
+select.input { appearance: none; -webkit-appearance: none; padding-right: 44px; cursor: pointer;
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23a9b8b1' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 18px center; }
+select.input:disabled { color: var(--faint); }
 .input.pin { letter-spacing: 6px; } .input.pin::placeholder { letter-spacing: normal; }
 .msg { padding: 12px 14px; border-radius: 12px; font-size: 14px; }
 .msg.bad { background: #3a2422; color: #f7c1b7; }
