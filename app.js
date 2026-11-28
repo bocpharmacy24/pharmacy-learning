@@ -83,17 +83,31 @@ async function flushPending() {
 
 /* ---------- sign in ---------- */
 function viewLogin(note) {
-  const name = el('input', { class: 'input', id: 'name', autocomplete: 'username', autocapitalize: 'words', placeholder: 'As on the staff list', required: true });
+  // staff pick their name from the list; if the list can't load, they type it instead
+  const name = el('select', { class: 'input', id: 'name', required: true, autocomplete: 'username' }, el('option', { value: '' }, 'Loading names…'));
+  name.disabled = true;
+  api('names').then(r => {
+    if (!r.ok || !r.names || !r.names.length) {
+      const typed = el('input', { class: 'input', id: 'name', autocomplete: 'username', autocapitalize: 'words', placeholder: 'As on the staff list', required: true });
+      name.replaceWith(typed); return;
+    }
+    const last = LS.get('lastName', '');
+    name.replaceChildren(el('option', { value: '' }, 'Choose your name'), ...r.names.map(n => el('option', { value: n, selected: n === last }, n)));
+    name.disabled = false;
+    (last && r.names.includes(last) ? pin : name).focus();
+  });
   const pin = el('input', { class: 'input pin', id: 'pin', type: 'password', inputmode: 'numeric', autocomplete: 'current-password', placeholder: '4–6 digits', maxlength: '6', required: true });
   const msg = el('p', { class: 'msg bad', role: 'alert', hidden: !note }, note || '');
   const go = el('button', { class: 'btn full', type: 'submit' }, 'Sign in');
   const form = el('form', { class: 'stack', style: 'margin-top: 32px', onsubmit: async e => {
     e.preventDefault();
+    const who = document.getElementById('name').value;
+    if (!who) { msg.textContent = 'Choose your name from the list.'; msg.hidden = false; return; }
     go.disabled = true; go.textContent = 'Signing in…'; msg.hidden = true;
-    const r = await api('login', { name: name.value, pin: pin.value });
+    const r = await api('login', { name: who, pin: pin.value });
     go.disabled = false; go.textContent = 'Sign in';
     if (!r.ok) { msg.textContent = r.message; msg.hidden = false; pin.value = ''; pin.focus(); return; }
-    LS.set('token', r.token); me = r.me; LS.set('me', me);
+    LS.set('token', r.token); me = r.me; LS.set('me', me); LS.set('lastName', r.me.name);
     location.hash = '#home'; route();
   } },
     el('label', { class: 'field', for: 'name' }, 'Your name', name),
@@ -108,7 +122,6 @@ function viewLogin(note) {
     el('div', { class: 'card small dim', style: 'margin-top: auto; display: flex; gap: 10px; align-items: flex-start' },
       icon('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
       el('span', {}, 'For BOC Pharmacy staff only. Your sign-offs and scores are saved under your name.'))));
-  name.focus();
 }
 function brand() {
   const s = document.createElementNS(svgNS, 'svg');
