@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HER2-positive: Sara's Treatment — BOC Pharmacy Learning</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../config.js"></script>
+<script src="../lib/scores.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 2, title: 'HER2-positive: Sara’s Treatment', minutes: 10, language: 'en' };
+
+/* ---------- colours that mean something (same across the book) ---------- */
+const HORM = COL.int;     // hormone receptors (amber)
+const HER = COL.whole;    // HER2, trastuzumab and pertuzumab (blue)
+const KI = COL.irr;       // growth, good news (green)
+const CA = COL.rat;       // cancer, Sara's journey (pink)
+const ALERT = COL.nat;    // warnings (salmon)
+const GENE = COL.real;    // ADCs and other drugs (lilac)
+const TDM1 = '#9fb7f0';   // T-DM1 (the look-alike blue, as in lesson 1)
+
+/* ---------- helpers ---------- */
+const txt = (p, str, x, y, t0, { size = 30, fill = COL.chalk, anchor = 'start', weight = 500, dur = .5 } = {}) => {
+  const e = T(p, str, { x, y, size, fill, anchor, weight, o: 0 }); show(e, t0, dur); return e;
+};
+const box = (p, x, y, w, h, { fill = 'none', stroke = COL.faint, sw = 2, rx = 18 } = {}) =>
+  mk('rect', { x, y, width: w, height: h, rx, fill, stroke, 'stroke-width': sw }, p);
+const slideIn = (g, t0, dy = 18) => { put(g, { o: 0, y: (st(g).y || 0) + dy }); tw(g, { o: 1, y: (st(g).y || 0) - dy }, t0, .6, out); };
+const popIn = (g, t0) => { put(g, { s: .2, o: 0 }); pop(g, t0); };
+const line = (p, d, t0, { stroke = COL.dim, sw = 3, dur = .6 } = {}) => { const e = path(p, d, { stroke, 'stroke-width': sw, fill: 'none', 'stroke-linecap': 'round' }, { d: 0 }); draw(e, t0, dur); return e; };
+const chipT = (p, str, x, y, color, { size = 26, pad = 18, h = 46, dark = true } = {}) => {
+  const g = G(p, { x, y }); const w = str.length * size * .62 + pad * 2;
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: h / 2, fill: color }, g);
+  T(g, str, { x: 0, y: size * .36, size, weight: 700, fill: dark ? COL.board : COL.chalk, anchor: 'middle' });
+  g._w = w; return g;
+};
+
+// The treatment strip at the top: five stops, the current one lit.
+const STOPS = ['Baseline', 'TCHP × 6', 'Surgery', 'Anti-HER2 year', 'Radio + endocrine'];
+function journey(p, cur, t0 = .1) {
+  const g = G(p, { o: 0 }); const x0 = 470, dx = 205, y = 52;
+  path(g, `M${x0} ${y}H${x0 + dx * 4}`, { stroke: COL.faint, 'stroke-width': 3 });
+  if (cur > 0) path(g, `M${x0} ${y}H${x0 + dx * Math.min(cur, 4)}`, { stroke: CA, 'stroke-width': 3, 'stroke-opacity': .55 });
+  STOPS.forEach((s, i) => {
+    const on = i === cur, done = i < cur;
+    mk('circle', { cx: x0 + dx * i, cy: y, r: on ? 13 : 9, fill: on ? CA : done ? COL.dim : COL.board, stroke: on ? CA : COL.dim, 'stroke-width': 2.5 }, g);
+    T(g, s, { x: x0 + dx * i, y: y + 38, size: 19, anchor: 'middle', fill: on ? CA : COL.dim, weight: on ? 700 : 500 });
+  });
+  show(g, t0, .5); return g;
+}
+// Sara, the same figure as lesson 1, drawn around her feet at (0,0).
+function person(p, { x, y, s = 1, col = '#c9b8d8' } = {}) {
+  const g = G(p, { x, y, s });
+  path(g, 'M-78 0C-82 -120 -70 -200 -40 -232C-20 -250 20 -250 40 -232C70 -200 82 -120 78 0Z', { fill: col, stroke: 'none', 'fill-opacity': .9 });
+  mk('circle', { cx: 0, cy: -300, r: 50, fill: col }, g);
+  path(g, 'M-52 -318C-50 -372 50 -372 54 -318C60 -290 70 -260 62 -230C40 -268 -40 -268 -64 -232C-70 -262 -58 -292 -52 -318Z', { fill: '#5b4566', stroke: 'none' });
+  return g;
+}
+function star(R, r, n) { let d = ''; for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n, k = i % 2 ? r : R; d += (i ? 'L' : 'M') + (k * Math.cos(a)).toFixed(1) + ' ' + (k * Math.sin(a)).toFixed(1); } return d + 'Z'; }
+// A vial, centred at (0,0) on its body; lines are the label text. Returns the group.
+function vial(p, x, y, lines, col, { s = 1, cap = col, w = 150, h = 210 } = {}) {
+  const g = G(p, { x, y, s });
+  mk('rect', { x: -w * .28, y: -h / 2 - 46, width: w * .56, height: 34, rx: 6, fill: cap }, g);
+  mk('rect', { x: -w * .2, y: -h / 2 - 14, width: w * .4, height: 18, fill: '#c9d2ce' }, g);
+  mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 22, fill: '#dfe7e4', stroke: '#9fb0aa', 'stroke-width': 3 }, g);
+  mk('rect', { x: -w / 2 + 10, y: -h / 2 + 40, width: w - 20, height: h - 80, rx: 6, fill: '#fff', stroke: col, 'stroke-width': 4 }, g);
+  lines.forEach(([s, sz, wt], i) => T(g, s, { x: 0, y: -h / 2 + 76 + i * (sz + 8), size: sz, weight: wt || 600, anchor: 'middle', fill: '#14302b' }));
+  return g;
+}
+// A small heart, for the LVEF check.
+const HEART = 'M0 22C-34 -2 -40 -28 -22 -38C-10 -44 -2 -36 0 -28C2 -36 10 -44 22 -38C40 -28 34 -2 0 22Z';
+
+/* ---------- beats ---------- */
+const BEATS = [
+  ['intro', 'HER2-positive: Sara’s Treatment', (m) => {
+    const p = panel(0);
+    const rib = G(p, { x: 800, y: 205, s: .9 });
+    const r = path(rib, 'M-40 90C-10 40 30 -10 28 -50C26 -86 -26 -86 -28 -50C-30 -10 10 40 40 90', { stroke: HER, 'stroke-width': 20, fill: 'none', 'stroke-linecap': 'round' }, { d: 0 });
+    draw(r, .2, 1.2);
+    const g = G(p, { o: 0, y: 24 });
+    T(g, 'BOC Pharmacy Learning · Oncology · Lesson 2', { x: 800, y: 380, size: 28, fill: COL.dim, anchor: 'middle' });
+    T(g, 'HER2-positive', { x: 800, y: 470, size: 92, weight: 700, anchor: 'middle', fill: HER });
+    T(g, 'Sara’s Treatment', { x: 800, y: 550, size: 56, weight: 500, anchor: 'middle', fill: CA });
+    tw(g, { o: 1, y: 0 }, .4, 1.1, out);
+    txt(p, 'from the first chemo order to the end of the anti-HER2 year: every step that reaches our bench', 800, 650, m('sub'), { size: 28, fill: COL.dim, anchor: 'middle' });
+  }],
+
+  ['recap', 'Where we left Sara', (m) => {
+    const p = panel(0); journey(p, 0);
+    const sara = person(p, { x: 220, y: 760, s: 1 }); put(sara, { o: 0 }); show(sara, .2);
+    txt(p, 'Sara, 48', 220, 360, .3, { size: 36, weight: 700, anchor: 'middle' });
+    const rep = G(p, { o: 0 }); box(rep, 420, 170, 1090, 220, { fill: '#202f2b', stroke: COL.dim });
+    T(rep, 'Pathology', { x: 450, y: 212, size: 22, fill: COL.dim });
+    [['ER +', HORM], ['PR +', '#f7e3a6'], ['HER2 3+', HER], ['Ki-67 30%', KI]].forEach(([s, c], i) => chipT(rep, s, 560 + i * 240, 265, c, { size: 30, h: 54 }));
+    T(rep, '3 cm · 1 node · no spread', { x: 450, y: 352, size: 28, weight: 600 });
+    T(rep, 'T2 N1 M0', { x: 1480, y: 352, size: 34, weight: 800, anchor: 'end', fill: CA });
+    slideIn(rep, m('card'));
+    const ch = G(p, { o: 0 }); box(ch, 420, 430, 1090, 130, { stroke: COL.task, rx: 18 });
+    T(ch, 'Before or after surgery?', { x: 450, y: 482, size: 30, weight: 700, fill: COL.task });
+    T(ch, 'The consultant decides. We follow the order and the protocol.', { x: 450, y: 528, size: 26 });
+    slideIn(ch, m('choice'));
+    const h = G(p, { o: 0 }); box(h, 420, 600, 1090, 150, { fill: '#1d2c3a', stroke: HER, sw: 3 });
+    T(h, 'Sara’s order', { x: 450, y: 645, size: 22, fill: COL.dim });
+    T(h, 'TCHP  ·  every 3 weeks × 6  ·  before surgery', { x: 450, y: 705, size: 38, weight: 800, fill: HER });
+    slideIn(h, m('hers'));
+  }],
+
+  ['baseline', 'Before cycle 1', (m) => {
+    const p = panel(0); journey(p, 0);
+    txt(p, 'Four things on file before cycle 1', 800, 150, .2, { size: 32, weight: 600, fill: COL.dim, anchor: 'middle' });
+    const cards = [
+      ['lvef', 'Heart scan', ['baseline LVEF', 'usually ≥ 50%'], HER, 'heart'],
+      ['size', 'Height + weight', ['for body', 'surface area'], COL.chalk, 'ruler'],
+      ['renal', 'Kidney function', ['creatinine', 'clearance'], KI, 'kid'],
+      ['bloods', 'Blood count', ['neutrophils', 'platelets'], ALERT, 'drop'],
+    ];
+    cards.forEach(([id, a, b, col, ic], i) => {
+      const x = 110 + i * 355, g = G(p, { o: 0 });
+      box(g, x, 210, 320, 330, { fill: '#202f2b', stroke: col, sw: 3 });
+      const icg = G(g, { x: x + 160, y: 300 });
+      if (ic === 'heart') path(icg, HEART, { fill: col, stroke: 'none', transform: 'scale(1.3)' });
+      if (ic === 'ruler') { mk('rect', { x: -14, y: -50, width: 28, height: 100, rx: 4, fill: 'none', stroke: col, 'stroke-width': 4 }, icg); for (let k = 0; k < 5; k++) path(icg, `M-14 ${-40 + k * 20}H0`, { stroke: col, 'stroke-width': 3 }); }
+      if (ic === 'kid') path(icg, 'M10 -46C-30 -50 -40 -10 -36 10C-32 36 -10 52 12 44C26 38 18 20 8 10C0 0 2 -14 14 -20C28 -28 30 -42 10 -46Z', { fill: col, stroke: 'none' });
+      if (ic === 'drop') path(icg, 'M0 -48C18 -18 32 0 32 18C32 38 16 50 0 50C-16 50 -32 38 -32 18C-32 0 -18 -18 0 -48Z', { fill: col, stroke: 'none' });
+      T(g, a, { x: x + 160, y: 410, size: 30, weight: 700, anchor: 'middle', fill: col });
+      b.forEach((s, j) => T(g, s, { x: x + 160, y: 455 + j * 34, size: 24, anchor: 'middle', fill: COL.dim }));
+      slideIn(g, m(id));
+    });
+    const s = G(p, { o: 0 }); box(s, 110, 600, 1385, 130, { fill: '#2a1f2a', stroke: CA });
+    T(s, 'Sara', { x: 150, y: 680, size: 34, weight: 800, fill: CA });
+    [['68 kg', 'weight'], ['1.7 m²', 'BSA'], ['85 mL/min', 'CrCl'], ['62%', 'LVEF']].forEach(([v, k], i) => {
+      T(s, v, { x: 420 + i * 290, y: 672, size: 38, weight: 800, anchor: 'middle' });
+      T(s, k, { x: 420 + i * 290, y: 708, size: 22, anchor: 'middle', fill: COL.dim });
+    });
+    slideIn(s, m('sara'));
+  }],
+
+  ['tchp', 'What is TCHP?', (m) => {
+    const p = panel(0); journey(p, 1);
+    const rows = [
+      ['t', 'T', 'docetaxel', '75 mg/m²', 'taxane', ALERT],
+      ['c', 'C', 'carboplatin', 'AUC 6', 'platinum', KI],
+      ['h', 'H', 'trastuzumab', 'Herceptin', 'anti-HER2', HER],
+      ['p', 'P', 'pertuzumab', 'Perjeta', 'anti-HER2', HER],
+    ];
+    rows.forEach(([id, L, drug, dose, cls, col], i) => {
+      const y = 190 + i * 120, g = G(p, { o: 0 });
+      mk('circle', { cx: 170, cy: y + 40, r: 46, fill: col }, g);
+      T(g, L, { x: 170, y: y + 58, size: 52, weight: 800, anchor: 'middle', fill: COL.board });
+      T(g, drug, { x: 250, y: y + 52, size: 40, weight: 700 });
+      T(g, dose, { x: 700, y: y + 52, size: 34, weight: 700, fill: col });
+      T(g, cls, { x: 960, y: y + 52, size: 24, fill: COL.dim });
+      slideIn(g, m(id));
+    });
+    // six cycles, every 3 weeks
+    const cy = G(p, { o: 0 });
+    for (let i = 0; i < 6; i++) {
+      const x = 1180 + (i % 3) * 110, y = 260 + Math.floor(i / 3) * 140;
+      mk('circle', { cx: x, cy: y, r: 42, fill: '#202f2b', stroke: CA, 'stroke-width': 4 }, cy);
+      T(cy, String(i + 1), { x, y: y + 12, size: 34, weight: 700, anchor: 'middle', fill: CA });
+    }
+    T(cy, 'every 3 weeks × 6', { x: 1290, y: 470, size: 28, weight: 700, anchor: 'middle', fill: CA });
+    show(cy, m('cycle'));
+    const af = G(p, { o: 0 }); box(af, 110, 700, 1390, 110, { fill: '#1d2c3a', stroke: HER, sw: 3 });
+    T(af, 'Chemo (T + C) stops after 6.   H + P carry on to complete one year.', { x: 805, y: 768, size: 32, weight: 700, anchor: 'middle', fill: HER });
+    slideIn(af, m('after'));
+  }],
+
+  ['calvert', 'Carboplatin: the Calvert formula', (m) => {
+    const p = panel(0); journey(p, 1);
+    txt(p, 'Carboplatin is dosed on the kidneys', 800, 150, .2, { size: 32, weight: 600, fill: COL.dim, anchor: 'middle' });
+    const f = G(p, { o: 0 });
+    box(f, 250, 210, 1100, 150, { fill: '#1f3a2e', stroke: KI, sw: 3 });
+    T(f, 'Dose (mg)  =  AUC  ×  ( GFR + 25 )', { x: 800, y: 305, size: 56, weight: 800, anchor: 'middle', fill: KI });
+    slideIn(f, m('formula'));
+    const s1 = txt(p, '=  6  ×  ( 85 + 25 )', 800, 450, m('fill'), { size: 50, weight: 700, anchor: 'middle' });
+    const s2 = txt(p, '=  6  ×  110', 800, 530, m('ans'), { size: 50, weight: 700, anchor: 'middle' });
+    const res = G(p, { x: 800, y: 620, o: 0 });
+    box(res, -220, -50, 440, 90, { fill: KI, stroke: KI, rx: 45 });
+    T(res, '660 mg', { x: 0, y: 14, size: 48, weight: 800, anchor: 'middle', fill: COL.board });
+    popIn(res, m('ans') + 1.4);
+    const n = G(p, { o: 0 }); box(n, 250, 710, 1100, 110, { stroke: COL.task, rx: 18 });
+    T(n, 'Not BSA.  Many protocols cap GFR at 125 mL/min: check yours.', { x: 800, y: 778, size: 30, weight: 700, anchor: 'middle', fill: COL.task });
+    slideIn(n, m('cap'));
+  }],
+
+  ['q1', 'Quick check', () => {
+    const p = panel(0); journey(p, 1);
+    const f = G(p); box(f, 250, 170, 1100, 120, { fill: '#1f3a2e', stroke: KI, sw: 3 });
+    T(f, 'Dose  =  AUC  ×  ( GFR + 25 )', { x: 800, y: 248, size: 46, weight: 800, anchor: 'middle', fill: KI });
+    show(f, .2);
+  }, { ask: done => quiz({ x: 230, y: 330, w: 1140, cls: 'side' }, [{
+    id: 'c-calvert', prompt: ['Carboplatin AUC 6. The patient’s GFR is 95 mL/min. What is the dose?'],
+    build: choice([['720 mg'], ['570 mg'], ['750 mg'], ['600 mg']], 0,
+      'Right: 6 × (95 + 25) = 6 × 120 = 720 mg.',
+      [null, 'That is 6 × 95: the formula adds 25 to the GFR first.', 'That uses a GFR of 100: the GFR here is 95.', 'Check the sum: 95 + 25 is 120, then multiply by 6.']),
+  }], done) }],
+
+  ['hp', 'Trastuzumab and pertuzumab: IV or SC', (m) => {
+    const p = panel(0); journey(p, 1);
+    // left: IV
+    const iv = G(p, { o: 0 }); box(iv, 80, 150, 680, 400, { fill: '#202f2b', stroke: HER, sw: 3 });
+    T(iv, 'By vein (IV)', { x: 120, y: 205, size: 32, weight: 700, fill: HER });
+    slideIn(iv, m('iv') - .6);
+    const tz = G(p, { o: 0 });
+    T(tz, 'trastuzumab', { x: 120, y: 270, size: 28, weight: 700 });
+    T(tz, '8 mg/kg  →  then 6 mg/kg', { x: 120, y: 312, size: 30, fill: HER, weight: 700 });
+    T(tz, 'Sara, 68 kg:  544 mg  →  408 mg', { x: 120, y: 352, size: 26, fill: COL.dim });
+    show(tz, m('iv') + .3);
+    const pz = G(p, { o: 0 });
+    T(pz, 'pertuzumab  (fixed dose)', { x: 120, y: 430, size: 28, weight: 700 });
+    T(pz, '840 mg  →  then 420 mg', { x: 120, y: 472, size: 30, fill: HER, weight: 700 });
+    T(pz, 'same for every patient', { x: 120, y: 512, size: 26, fill: COL.dim });
+    show(pz, m('pz'));
+    // right: Phesgo
+    const sc = G(p, { o: 0 }); box(sc, 820, 150, 700, 400, { fill: '#202f2b', stroke: GENE, sw: 3 });
+    T(sc, 'Under the skin (SC): Phesgo', { x: 860, y: 205, size: 32, weight: 700, fill: GENE });
+    T(sc, 'pertuzumab + trastuzumab in one vial', { x: 860, y: 245, size: 22, fill: COL.dim });
+    slideIn(sc, m('sc'));
+    const v1 = vial(p, 1000, 400, [['Phesgo', 22, 800], ['1200 mg/', 18], ['600 mg', 18], ['15 mL', 16, 500]], GENE, { s: .8, cap: '#7d6bb8' });
+    popIn(v1, m('load'));
+    const l1 = G(p, { o: 0 }); T(l1, 'LOADING', { x: 1000, y: 530, size: 22, weight: 800, anchor: 'middle', fill: GENE });
+    show(l1, m('load') + .3);
+    const v2 = vial(p, 1340, 400, [['Phesgo', 22, 800], ['600 mg/', 18], ['600 mg', 18], ['10 mL', 16, 500]], GENE, { s: .72, cap: '#a99be0' });
+    popIn(v2, m('maint'));
+    const l2 = G(p, { o: 0 }); T(l2, 'MAINTENANCE', { x: 1340, y: 530, size: 22, weight: 800, anchor: 'middle', fill: GENE });
+    show(l2, m('maint') + .3);
+    // timings table
+    const tb = G(p, { o: 0 }); box(tb, 820, 580, 700, 150, { stroke: GENE, rx: 16 });
+    T(tb, 'loading:  ~8 min injection, observe 30 min', { x: 850, y: 635, size: 26, weight: 600 });
+    T(tb, 'maintenance:  ~5 min, observe 15 min', { x: 850, y: 685, size: 26, weight: 600 });
+    show(tb, m('load') + 2.5);
+    const tm = G(p, { o: 0 }); box(tm, 80, 580, 680, 150, { stroke: COL.task, rx: 16 });
+    T(tm, 'Phesgo: fixed dose, not by weight.', { x: 110, y: 635, size: 26, weight: 700, fill: COL.task });
+    T(tm, 'Read the vial: Phesgo ≠ Herceptin SC.', { x: 110, y: 685, size: 26, weight: 700, fill: COL.task });
+    slideIn(tm, m('fixed'));
+  }],
+
+  ['q2', 'Quick check', () => {
+    const p = panel(0); journey(p, 1);
+    const v1 = vial(p, 560, 200, [['Phesgo', 22, 800], ['1200 mg/', 18], ['600 mg', 18], ['15 mL', 16, 500]], GENE, { s: .62, cap: '#7d6bb8' });
+    const v2 = vial(p, 1040, 200, [['Phesgo', 22, 800], ['600 mg/', 18], ['600 mg', 18], ['10 mL', 16, 500]], GENE, { s: .56, cap: '#a99be0' });
+    put(v1, { o: 0 }); put(v2, { o: 0 }); show(v1, .2); show(v2, .4);
+  }, { ask: done => quiz({ x: 230, y: 340, w: 1140, cls: 'side' }, [{
+    id: 'c-phesgo', prompt: ['Sara is due cycle 2 of Phesgo, three weeks after her loading dose. What do you prepare?'],
+    build: choice([['Phesgo 600 mg/600 mg (10 mL), then observe 15 min'], ['Phesgo 1200 mg/600 mg (15 mL), then observe 30 min'], ['Phesgo dosed at 6 mg/kg'], ['Herceptin SC 600 mg on its own']], 0,
+      'Right: cycle 2 is maintenance, the 600/600 vial, with 15 minutes of observation.',
+      [null, 'That is the loading dose, only for cycle 1 or after a gap of 6 weeks or more.', 'Phesgo is a fixed dose: it is never calculated by weight.', 'Herceptin SC has no pertuzumab: it is a different product.']),
+  }], done) }],
+
+  ['missed', 'A delayed cycle', (m) => {
+    const p = panel(0); journey(p, 1);
+    // timeline in weeks
+    const x0 = 200, wk = 150, y = 300;
+    const tl = G(p, { o: 0 });
+    path(tl, `M${x0} ${y}H${x0 + wk * 8}`, { stroke: COL.faint, 'stroke-width': 4 });
+    for (let w = 0; w <= 8; w++) { path(tl, `M${x0 + w * wk} ${y - 10}V${y + 10}`, { stroke: COL.faint, 'stroke-width': 3 }); T(tl, 'wk ' + w, { x: x0 + w * wk, y: y + 44, size: 20, anchor: 'middle', fill: COL.dim }); }
+    const d3 = G(tl, { x: x0, y }); mk('circle', { cx: 0, cy: 0, r: 20, fill: HER }, d3); T(d3, 'cycle 3', { x: 0, y: -36, size: 24, weight: 700, anchor: 'middle', fill: HER });
+    show(tl, .3);
+    const planned = G(p, { x: x0 + wk * 3, y, o: 0 });
+    mk('circle', { cx: 0, cy: 0, r: 20, fill: 'none', stroke: COL.dim, 'stroke-width': 3, 'stroke-dasharray': '6 5' }, planned);
+    T(planned, 'planned', { x: 0, y: -36, size: 22, anchor: 'middle', fill: COL.dim });
+    show(planned, m('delay'));
+    const lowc = G(p, { x: x0 + wk * 3, y: y + 90, o: 0 }); T(lowc, 'low counts: delayed', { x: 0, y: 0, size: 22, weight: 700, anchor: 'middle', fill: ALERT });
+    show(lowc, m('delay') + .8);
+    // the gap brace
+    const gap = G(p, { o: 0 });
+    path(gap, `M${x0} ${y - 80}V${y - 70}H${x0 + wk * 6}V${y - 80}`, { stroke: COL.task, 'stroke-width': 3, fill: 'none' });
+    T(gap, 'gap between two doses', { x: x0 + wk * 3, y: y - 96, size: 24, weight: 700, anchor: 'middle', fill: COL.task });
+    show(gap, m('rule'));
+    // two outcomes
+    const a = G(p, { o: 0 }); box(a, 120, 450, 660, 220, { fill: '#1f3a2e', stroke: KI, sw: 3 });
+    T(a, 'Less than 6 weeks', { x: 160, y: 505, size: 32, weight: 800, fill: KI });
+    T(a, 'give the maintenance dose', { x: 160, y: 555, size: 28 });
+    T(a, 'as soon as possible', { x: 160, y: 595, size: 28 });
+    slideIn(a, m('less'));
+    const b = G(p, { o: 0 }); box(b, 820, 450, 680, 220, { fill: '#3a2a12', stroke: COL.task, sw: 3 });
+    T(b, '6 weeks or more: LOAD AGAIN', { x: 860, y: 505, size: 32, weight: 800, fill: COL.task });
+    T(b, 'Phesgo 1200 mg / 600 mg', { x: 860, y: 555, size: 28 });
+    T(b, 'or IV: pertuzumab 840 mg', { x: 860, y: 595, size: 28 });
+    T(b, '+ trastuzumab 8 mg/kg', { x: 860, y: 635, size: 28 });
+    slideIn(b, m('more'));
+    const r = G(p, { o: 0 }); T(r, 'then every 3 weeks from the new date', { x: 800, y: 740, size: 30, weight: 700, anchor: 'middle', fill: HER });
+    show(r, m('restart'));
+  }],
+
+  ['q3', 'Quick check', () => { const p = panel(0); journey(p, 1); }, { ask: done => quiz({ x: 230, y: 180, w: 1140, cls: 'side' }, [{
+    id: 'c-reload', prompt: ['Sara’s last Phesgo dose was on 2 March. Her next one is finally given on 13 April. What should she get?'],
+    build: choice([['Phesgo 1200 mg/600 mg: a new loading dose'], ['Phesgo 600 mg/600 mg: the usual maintenance'], ['Skip this cycle and give the next one on time'], ['Half of the loading dose']], 0,
+      'Right: 2 March to 13 April is exactly 6 weeks, so she loads again, then every 3 weeks from 13 April.',
+      [null, 'Count the gap: 2 March to 13 April is 6 weeks. Six weeks or more means re-loading.', 'Doses are not skipped: give it now and restart the 3-weekly clock.', 'There is no half dose: a re-load is the full loading vial.']),
+  }], done) }],
+
+  ['surgery', 'Surgery: did it work?', (m) => {
+    const p = panel(0); journey(p, 2);
+    const tg = G(p, { x: 800, y: 300 });
+    const tumour = G(tg, { s: .5, o: 0 }); path(tumour, star(120, 92, 14), { fill: CA, 'fill-opacity': .85, stroke: 'none' });
+    show(tumour, .3);
+    const lens = G(p, { x: 800, y: 300, o: 0 });
+    mk('circle', { cx: 0, cy: 0, r: 120, fill: 'none', stroke: COL.chalk, 'stroke-width': 6 }, lens);
+    path(lens, 'M85 85L150 150', { stroke: COL.chalk, 'stroke-width': 14, 'stroke-linecap': 'round' });
+    show(lens, m('look'));
+    // left: pCR
+    const a = G(p, { o: 0 }); box(a, 90, 480, 650, 270, { fill: '#1f3a2e', stroke: KI, sw: 3 });
+    T(a, 'No cancer left (pCR)', { x: 130, y: 540, size: 32, weight: 800, fill: KI });
+    T(a, 'carry on trastuzumab + pertuzumab', { x: 130, y: 595, size: 26 });
+    T(a, 'to finish 18 cycles: one year', { x: 130, y: 635, size: 26 });
+    slideIn(a, m('pcr'));
+    // right: residual
+    tw(tumour, { s: .18 }, m('res') - 1, 1.2, io);
+    const res = G(p, { x: 960, y: 290, o: 0 }); T(res, 'Sara: a little left', { x: 0, y: 0, size: 30, weight: 700, fill: CA });
+    show(res, m('res'));
+    const b = G(p, { o: 0 }); box(b, 860, 480, 650, 270, { fill: '#1d2c3a', stroke: TDM1, sw: 3 });
+    T(b, 'Cancer left: switch to T-DM1', { x: 900, y: 540, size: 32, weight: 800, fill: TDM1 });
+    T(b, 'trastuzumab emtansine (Kadcyla)', { x: 900, y: 595, size: 26 });
+    T(b, '3.6 mg/kg every 3 weeks × 14', { x: 900, y: 640, size: 30, weight: 700, fill: TDM1 });
+    T(b, 'KATHERINE trial', { x: 900, y: 690, size: 22, fill: COL.dim });
+    slideIn(b, m('tdm1'));
+    const nx = G(p, { o: 0 }); T(nx, 'then radiotherapy + endocrine therapy (hormone positive): lesson 3', { x: 800, y: 820, size: 26, weight: 600, anchor: 'middle', fill: HORM });
+    show(nx, m('rest'));
+  }],
+
+  ['lookalike', 'Three trastuzumabs', (m) => {
+    const p = panel(0); journey(p, 3);
+    txt(p, 'Three different drugs, all built on trastuzumab', 800, 150, m('three'), { size: 36, weight: 700, anchor: 'middle' });
+    const items = [
+      ['h', 'Herceptin', 'trastuzumab', '6 mg/kg (IV, after loading)', HER],
+      ['k', 'Kadcyla', 'trastuzumab emtansine (T-DM1)', '3.6 mg/kg', TDM1],
+      ['e', 'Enhertu', 'trastuzumab deruxtecan (T-DXd)', '5.4 mg/kg in breast cancer', GENE],
+    ];
+    items.forEach(([id, brand, gen, dose, col], i) => {
+      const x = 290 + i * 510;
+      const v = vial(p, x, 380, [[brand, 26, 800], ['', 10], ...gen.split(' (').map((s, j) => [j ? '(' + s : s, j ? 20 : 17, j ? 800 : 600])], col, { s: 1, w: 270, h: 250, cap: col });
+      popIn(v, m(id));
+      const d = G(p, { o: 0 }); T(d, dose, { x, y: 590, size: 28, weight: 800, anchor: 'middle', fill: col });
+      show(d, m(id) + .5);
+    });
+    const r = G(p, { x: 800, y: 720, o: 0 });
+    box(r, -560, -50, 1120, 90, { fill: '#4a2a28', stroke: ALERT, rx: 45 });
+    T(r, 'different drugs · different doses · never swap', { x: 0, y: 10, size: 36, weight: 800, anchor: 'middle', fill: ALERT });
+    popIn(r, m('rule'));
+  }],
+
+  ['q4', 'Spot the error', () => {
+    const p = panel(0); journey(p, 3);
+    const o = G(p); box(o, 110, 140, 640, 300, { fill: '#202f2b', stroke: COL.dim });
+    T(o, 'Verified order', { x: 140, y: 190, size: 24, fill: COL.dim });
+    [['Patient', 'Sara Example'], ['Drug', 'trastuzumab emtansine'], ['Dose', '3.6 mg/kg × 68 kg = 245 mg'], ['Cycle', '1 of 14, adjuvant']].forEach(([k, v], i) => {
+      T(o, k, { x: 140, y: 245 + i * 50, size: 24, fill: COL.dim }); T(o, v, { x: 290, y: 245 + i * 50, size: 26, weight: 700 });
+    });
+    show(o, .2);
+    const bag = G(p, { x: 1180, y: 290 });
+    path(bag, 'M-250 -140H250V110C250 150 220 160 190 160H-190C-220 160 -250 150 -250 110Z', { fill: '#dfe7e4', stroke: '#9fb0aa', 'stroke-width': 3 });
+    mk('rect', { x: -20, y: -170, width: 40, height: 34, fill: '#9fb0aa' }, bag);
+    mk('rect', { x: -225, y: -110, width: 450, height: 220, rx: 6, fill: '#fff', stroke: '#9fb0aa' }, bag);
+    ['BOC PHARMACY · BIOLOGIC', 'Sara Example', 'Trastuzumab deruxtecan', '245 mg in NaCl 0.9% 250 mL', 'Exp: 8 h after prep'].forEach((s, i) =>
+      T(bag, s, { x: -205, y: -70 + i * 38, size: i === 2 ? 22 : 19, weight: i === 2 ? 800 : 500, fill: '#14302b', font: 'ui-monospace, Menlo, Consolas, monospace' }));
+    put(bag, { o: 0 }); show(bag, .4);
+  }, { ask: done => quiz({ x: 230, y: 480, w: 1140, cls: 'side' }, [{
+    id: 'c-lookalike', prompt: ['One thing is wrong with this bag. What is it?'],
+    build: choice([['The drug: trastuzumab deruxtecan was made instead of trastuzumab emtansine'], ['The dose: 245 mg should be 408 mg'], ['The diluent should be glucose 5%'], ['Nothing: it can be released']], 0,
+      'Right: the order is T-DM1 (Kadcyla), the bag is T-DXd (Enhertu). Same dose number, different drug.',
+      [null, '408 mg was her trastuzumab maintenance dose. T-DM1 is 3.6 mg/kg: 245 mg is right.', 'The diluent is not the problem here. Read the drug name letter by letter.', 'Compare the drug name on the label with the order, word by word.']),
+  }], done) }],
+
+  ['watch', 'What to watch for', (m) => {
+    const p = panel(0); journey(p, 3);
+    const card = (x, y, col, title, lines, mk_, icon) => {
+      const g = G(p, { o: 0 }); box(g, x, y, 690, 300, { fill: '#202f2b', stroke: col, sw: 3 });
+      const ic = G(g, { x: x + 70, y: y + 72 }); mk('circle', { cx: 0, cy: 0, r: 42, fill: col }, ic);
+      if (icon === 'heart') path(ic, HEART, { fill: COL.board, stroke: 'none', transform: 'translate(0 4) scale(.8)' });
+      else T(ic, icon, { x: 0, y: 14, size: 38, weight: 800, anchor: 'middle', fill: COL.board });
+      T(g, title, { x: x + 135, y: y + 85, size: 32, weight: 700, fill: col });
+      lines.forEach((s, i) => T(g, s, { x: x + 40, y: y + 160 + i * 40, size: 26 }));
+      slideIn(g, m(mk_)); return g;
+    };
+    card(90, 150, HER, 'Heart (all anti-HER2)', ['LVEF every 3 months.', 'Falls ≥ 10 points to < 50%:', 'hold and recheck.'], 'heart', 'heart');
+    card(820, 150, HORM, 'Pertuzumab', ['Diarrhoea is common:', 'ask, and treat early.'], 'gut', '!');
+    card(90, 490, ALERT, 'Docetaxel + carboplatin', ['Low neutrophils and platelets:', 'check counts before every cycle.'], 'blood', '+');
+    card(820, 490, GENE, 'T-DXd (Enhertu)', ['New cough or breathlessness', 'may be lung inflammation (ILD):', 'stop, and tell the team.'], 'lung', '!');
+  }],
+
+  ['wrap', 'Summary', (m) => {
+    const p = panel(0);
+    txt(p, 'Key points', 200, 180, .2, { size: 40, weight: 700, fill: HER });
+    [['Before cycle 1: heart scan, height + weight, kidneys, blood count.', 'w1'], ['Carboplatin = AUC × (GFR + 25), not BSA.', 'w2'], ['≥ 6 weeks between antibody doses → load again.', 'w3'], ['Trastuzumab, T-DM1 and T-DXd: three different drugs.', 'w4']].forEach(([str, mark], i) => {
+      const g = G(p, { x: -16, y: 300 + i * 140, o: 0 });
+      mk('circle', { cx: 200, cy: -12, r: 28, fill: HER }, g);
+      T(g, String(i + 1), { x: 200, y: -1, size: 30, fill: COL.board, weight: 700, anchor: 'middle' });
+      T(g, str, { x: 260, size: 34, weight: 600 });
+      tw(g, { o: 1, x: 0 }, m(mark), .6);
+    });
+  }],
+
+  ['final1', 'Lesson practice', () => { panel(0); }, { ask: done => quiz(SCREEN, [
+    { id: 'p-tchp', prompt: ['In TCHP, which two drugs continue after the six cycles of chemotherapy?'],
+      build: choice([['Trastuzumab and pertuzumab'], ['Docetaxel and carboplatin'], ['Carboplatin and trastuzumab']], 0, 'Right: the anti-HER2 pair carries on to complete one year.', [null, 'Those are the chemotherapy drugs: they stop after six cycles.', 'Carboplatin is chemotherapy and stops after six cycles.']) },
+    { id: 'p-iv', prompt: ['A 75 kg patient starts IV trastuzumab every 3 weeks. What is the loading dose?'],
+      build: choice([['600 mg'], ['450 mg'], ['840 mg']], 0, 'Right: 8 mg/kg × 75 kg = 600 mg.', [null, '450 mg is 6 mg/kg: the maintenance dose.', '840 mg is the pertuzumab loading dose, which is fixed.']) },
+    { id: 'p-tdm1', prompt: ['After neoadjuvant TCHP, invasive cancer is still found at surgery. What does the anti-HER2 plan usually switch to?'],
+      build: choice([['T-DM1 (trastuzumab emtansine) for 14 cycles'], ['T-DXd (trastuzumab deruxtecan)'], ['Stop all anti-HER2 treatment']], 0, 'Right: residual disease after neoadjuvant treatment, T-DM1 3.6 mg/kg × 14 (KATHERINE).', [null, 'T-DXd is used for metastatic disease, not this adjuvant step.', 'Anti-HER2 treatment continues: T-DM1 replaces trastuzumab.']) },
+    { id: 'p-lvef', prompt: ['Baseline LVEF 62%. Three months later it is 48%. What should happen?'],
+      build: choice([['Hold anti-HER2 treatment and recheck the LVEF'], ['Carry on: it is still above 45%'], ['Switch to Phesgo']], 0, 'Right: a fall of 10 points or more to below 50% means hold and recheck.', [null, 'It fell 14 points to below 50%: that meets the hold rule.', 'Phesgo has the same anti-HER2 drugs, so the same heart risk.']) },
+  ], done, 'Lesson practice') }],
+
+  ['finish', 'Finished', () => { panel(0); }, { ask: finishCard, dur: 1 }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>
